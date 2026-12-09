@@ -174,7 +174,7 @@ server {
 
 ## 6. Docker
 
-This guide provides step-by-step instructions for deploying the **AV Issuer** service using **Docker Compose v2**.
+This guide provides step-by-step instructions for deploying the **AV Issuer Front End** using **Docker Compose v2**. This repository contains only the front end; the back end and the authorization server are separate EUDI services (see step 2).
 
 1. Install docker
 
@@ -184,13 +184,13 @@ This guide provides step-by-step instructions for deploying the **AV Issuer** se
 
 2. Deploy Related Services
 
-To complete the full AV ecosystem, you will need to deploy the associated Authorization server and Back-end components if you haven't already.
+    The AV Issuer Front End needs the EUDI Issuer back end and authorization server. Deploy them first if you haven't already:
 
-* **Back-end Installation:** Follow the guide to install the back-end component using Docker.
-    * [Back-end Deployment Guide](https://github.com/eu-digital-identity-wallet/eudi-srv-web-issuing-eudiw-py/blob/main/install.md#6-docker)
+    * **Back-end Installation:** Follow the guide to install the back-end component using Docker.
+        * [Back-end Deployment Guide](https://github.com/eu-digital-identity-wallet/eudi-srv-web-issuing-eudiw-py/blob/main/install.md#6-docker)
 
-* **Authorization Server Installation:** Follow the guide to install the OIDC authorization server component using Docker.
-    * [Authorization Server Deployment Guide](https://github.com/eu-digital-identity-wallet/eudi-srv-issuer-oidc-py/blob/main/install.md#6-docker)
+    * **Authorization Server Installation:** Follow the guide to install the OIDC authorization server component using Docker.
+        * [Authorization Server Deployment Guide](https://github.com/eu-digital-identity-wallet/eudi-srv-issuer-oidc-py/blob/main/install.md#6-docker)
 
 3. Configure Docker Compose
 
@@ -203,9 +203,13 @@ To complete the full AV ecosystem, you will need to deploy the associated Author
 
     Service parameters and sensitive settings are managed through a configuration file.
 
-    * **Create the configuration file:** We recommend copying the example file to create your local configuration.
+    * **Create the configuration file:** Copy the example file to the path that `docker-compose.yml` mounts:
 
-    * **Update variables:** Edit the newly created `frontend_config.yaml` file (mounted at `/etc/issuer_config/frontend_config.yaml`) with your specific settings and credentials, as described in step 6 above.
+        ```
+        cp frontend_config_example.yaml /etc/issuer_config/frontend_config.yaml
+        ```
+
+    * **Update variables:** Edit `/etc/issuer_config/frontend_config.yaml` with your specific settings and credentials, as described in [section 3, step 6](#3-how-to-run-the-av-issuer-front-end).
         * *Reference example:* [frontend_config_example.yaml](frontend_config_example.yaml)
 
 
@@ -215,9 +219,9 @@ To complete the full AV ecosystem, you will need to deploy the associated Author
     docker compose pull
     ```
 
-6. Run the 
+6. Run the service
 
-    Start the AV Issuer backend in detached mode (runs in the background):
+    Start the AV Issuer Front End in detached mode (runs in the background):
 
     ```
     docker compose up -d
