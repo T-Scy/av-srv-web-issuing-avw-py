@@ -438,12 +438,26 @@ def _json_metadata(document: Dict[str, Any]):
     return resp
 
 
+def _wants_signed_metadata() -> bool:
+    """Tells whether the wallet asked for signed credential issuer metadata.
+
+    True when ``Accept`` names ``application/jwt`` explicitly (``*/*`` does
+    not count) with a quality at least that of ``application/json``.
+
+    Returns:
+        ``True`` to answer with the signed metadata JWT.
+    """
+    accept = request.accept_mimetypes
+    jwt_quality = max((q for value, q in accept if value.lower() == "application/jwt"), default=0)
+    return jwt_quality > 0 and jwt_quality >= accept.quality("application/json")
+
+
 @frontend.route("/.well-known/<service>")
 def well_known(service):
     if service == "openid-credential-issuer":
-        if "application/jwt" in request.headers.get("Accept", ""):
-            if not app.signed_metadata:
-                return make_response("Signed metadata not available", 406)
+        # OpenID4VCI 1.0, 12.2.2: always 200; unsigned JSON is always
+        # available, the signed JWT when requested and configured.
+        if app.signed_metadata and _wants_signed_metadata():
             resp = make_response(app.signed_metadata, 200)
             resp.headers["Content-Type"] = "application/jwt"
             resp.headers["Pragma"] = "no-cache"

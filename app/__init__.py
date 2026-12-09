@@ -281,6 +281,48 @@ def _fetch_backend_metadata(path: str) -> Dict[str, Any]:
     return response.json()
 
 
+#: Backend error code (404 on ``/metadata/<id>/signed``): this frontend has no
+#: metadata signing key, so it serves unsigned metadata only.
+SIGNED_METADATA_NOT_CONFIGURED = "signed_metadata_not_configured"
+
+
+def _fetch_signed_metadata() -> Optional[str]:
+    """Fetches this frontend's signed credential issuer metadata from the backend.
+
+    Returns:
+        The signed metadata JWT, or ``None`` when the backend answers that no
+        metadata signing key is configured for this frontend.
+
+    Raises:
+        Exception: Any other failure (unreachable backend, wrong API key, ...).
+    """
+    try:
+        return _fetch_backend_metadata("/signed").get("signed_metadata")
+    except requests.HTTPError as e:
+        if not _signed_metadata_not_configured(e.response):
+            raise
+    logger.info("No metadata signing key configured for this frontend: serving unsigned metadata only")
+    return None
+
+
+def _signed_metadata_not_configured(response: Optional[requests.Response]) -> bool:
+    """Tells whether a backend answer is ``404 signed_metadata_not_configured``.
+
+    Args:
+        response: The failed response.
+
+    Returns:
+        ``True`` only for that exact answer.
+    """
+    if response is None or response.status_code != 404:
+        return False
+    try:
+        body = response.json()
+    except ValueError:
+        return False
+    return isinstance(body, dict) and body.get("error") == SIGNED_METADATA_NOT_CONFIGURED
+
+
 def setup_metadata():
     """Loads this frontend's metadata (unsigned and signed) from the backend.
 
@@ -289,13 +331,14 @@ def setup_metadata():
     (``jwt_vc_issuer``). The credential issuer metadata names the
     authorization server in ``authorization_servers``; wallets read that
     server's metadata there. The dicts are updated in place so modules that
-    imported them keep a valid reference.
+    imported them keep a valid reference. Signed metadata is optional: a
+    frontend without a metadata signing key serves unsigned metadata only.
     """
     global signed_metadata
 
     try:
         documents = _fetch_backend_metadata("")
-        signed = _fetch_backend_metadata("/signed").get("signed_metadata")
+        signed = _fetch_signed_metadata()
     except Exception:
         logger.exception("Metadata Error: unable to load metadata from the backend")
         raise

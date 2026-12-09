@@ -42,6 +42,8 @@ and this project adheres to [Semantic Versioning](https://semverdoc.org/).
 + Issuer metadata (and signed metadata) is provided by the back end (`/metadata/<frontend_id>`, `backend_api_key`); the AV credential list moved from the front-end configuration (`credentials_supported`) to the back end (`frontend.frontends_config.<frontend_id>.credentials_supported`). `oauth_url` was removed.
 + Security hardening from upstream: Content-Security-Policy with nonces, no inline event handlers, backend URL pinning, signed display payloads (`payload_key`), no session cookie, non-root Docker image.
 + The issuer logo published in the metadata (`/ic-logo.png`) is the AV logo; `/ic-logo.svg` is still served.
++ Signed metadata is optional: when the back end has no metadata signing key for this front-end (`404 signed_metadata_not_configured`), the front-end starts and serves unsigned metadata only.
++ `/.well-known/openid-credential-issuer` always answers `200` (OpenID4VCI 1.0, 12.2.2): the signed metadata when the wallet asks for `application/jwt` explicitly and it is configured, the unsigned metadata otherwise; it no longer answers `406`.
 
 ### Added
 + Unit and security tests (`tests/`), Semgrep rules (`.semgrep/`), and the upstream CI workflows (tests, SonarCloud, gitleaks).

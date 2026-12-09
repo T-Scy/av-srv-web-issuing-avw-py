@@ -43,7 +43,7 @@ The following is the coverage according to the [Age Verification Specification](
 | mso_mdoc format                                                   | ✅                                                              |
 | [Token Endpoint](https://github.com/eu-digital-identity-wallet/eudi-srv-issuer-oidc-py/blob/main/api_docs/token.md)                               | ✅                                                              |
 | [Credential Endpoint](https://github.com/eu-digital-identity-wallet/eudi-srv-web-issuing-eudiw-py/blob/main/api_docs/credential.md)                     | ✅                                                              |
-| Credential Issuer Metadata                                        | ✅ Unsigned metadata / Signed Metadata                                           | 
+| Credential Issuer Metadata                                        | ✅ Unsigned metadata / Signed Metadata (optional)                                | 
 | [Nonce endpoint](https://github.com/eu-digital-identity-wallet/eudi-srv-web-issuing-eudiw-py/blob/main/api_docs/nonce_endpoint.md)                      | ✅                                                              | 
 | [Deferred Endpoint](https://github.com/eu-digital-identity-wallet/eudi-srv-web-issuing-eudiw-py/blob/main/api_docs/deferred.md)                         | ✅ Encryption support                                           |
 | Proof                                                             | ✅ JWT, Key Attestations                                        |

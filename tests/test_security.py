@@ -365,6 +365,61 @@ class TestSignedPayload:
         assert response.status_code == 400 and "attacker text" not in _html(response)
 
 
+class TestSignedMetadataSetup:
+    """setup_metadata: signed metadata is optional, other backend failures are fatal."""
+
+    @staticmethod
+    def _backend(signed_status, signed_body):
+        import requests
+        from tests.conftest import METADATA
+
+        def fake_get(url, headers=None, timeout=None, allow_redirects=True):
+            from unittest import mock
+
+            response = mock.Mock(is_redirect=False)
+            if url.endswith("/signed"):
+                response.status_code = signed_status
+                response.json = lambda: signed_body
+            else:
+                response.status_code = 200
+                response.json = lambda: METADATA
+
+            def raise_for_status():
+                if response.status_code >= 400:
+                    raise requests.HTTPError(f"{response.status_code}", response=response)
+
+            response.raise_for_status = raise_for_status
+            return response
+
+        return fake_get
+
+    def _setup(self, monkeypatch, signed_status, signed_body):
+        from unittest import mock
+
+        import app as app_module
+
+        monkeypatch.setattr(app_module, "signed_metadata", "previous")
+        with mock.patch("requests.get", self._backend(signed_status, signed_body)):
+            app_module.setup_metadata()
+        return app_module.signed_metadata
+
+    def test_signed_metadata_loaded(self, monkeypatch):
+        assert self._setup(monkeypatch, 200, {"signed_metadata": "x.y.z"}) == "x.y.z"
+
+    def test_not_configured_means_unsigned_only(self, monkeypatch):
+        assert self._setup(monkeypatch, 404, {"error": "signed_metadata_not_configured"}) is None
+
+    @pytest.mark.parametrize(
+        "status, body",
+        [(404, {"error": "unknown_frontend"}), (500, {"error": "Internal server error"}), (401, {})],
+    )
+    def test_other_backend_errors_stop_startup(self, monkeypatch, status, body):
+        import requests
+
+        with pytest.raises(requests.HTTPError):
+            self._setup(monkeypatch, status, body)
+
+
 class TestStartup:
     @staticmethod
     def _create_app():
@@ -565,12 +620,38 @@ class TestCleanup:
         # Wallets push authorization requests to the authorization server.
         assert client.post("/pushed_authorization", data={"client_id": "w"}).status_code in (404, 405)
 
-    def test_signed_metadata_unavailable_is_not_a_server_error(self, client, monkeypatch):
+    # OpenID4VCI 1.0, 12.2.2: always 200; unsigned JSON is always available and
+    # the signed JWT is returned when the wallet asks for it and it is configured.
+    @pytest.mark.parametrize(
+        "accept, signed, expected",
+        [
+            ("application/jwt", "a.b.c", "application/jwt"),
+            ("application/jwt, application/json", "a.b.c", "application/jwt"),
+            # Malformed list some wallets send: still a request for the JWT.
+            ("application/jwt; application/json", "a.b.c", "application/jwt"),
+            ("application/json, application/jwt;q=0.5", "a.b.c", "application/json"),
+            ("application/jwt;q=0.5, */*", "a.b.c", "application/json"),
+            ("*/*", "a.b.c", "application/json"),
+            (None, "a.b.c", "application/json"),
+            ("application/jwt", None, "application/json"),
+            ("application/jwt, application/json", None, "application/json"),
+            ("*/*", None, "application/json"),
+        ],
+    )
+    def test_issuer_metadata_negotiation(self, client, monkeypatch, accept, signed, expected):
         import app as app_module
 
-        monkeypatch.setattr(app_module, "signed_metadata", None)
-        response = client.get("/.well-known/openid-credential-issuer", headers={"Accept": "application/jwt"})
-        assert response.status_code == 406
+        monkeypatch.setattr(app_module, "signed_metadata", signed)
+        headers = {"Accept": accept} if accept is not None else {}
+        response = client.get("/.well-known/openid-credential-issuer", headers=headers)
+
+        assert response.status_code == 200
+        assert response.mimetype == expected
+        assert response.headers["Cache-Control"] == "no-store"
+        if expected == "application/jwt":
+            assert response.get_data(as_text=True) == signed
+        else:
+            assert response.get_json()["credential_issuer"] == "https://fe.test"
 
     def test_not_found_logs_one_line(self, client, monkeypatch):
         from unittest import mock
