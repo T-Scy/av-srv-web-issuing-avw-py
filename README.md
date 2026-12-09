@@ -19,7 +19,7 @@ the [Age Verification Solution Technical Specification](https://github.com/eu-di
 
 ### Overview
 
-The Age Verification (AV) Issuer Front End is an implementation of a (Q)EAA Provider service, following the [Age Verification Specification](https://ageverification.dev/Technical%20Specification/architecture-and-technical-specifications/). It is based on release 0.9.4 of the [EUDI Issuer Front End](https://github.com/eu-digital-identity-wallet/eudi-srv-web-issuing-frontend-eudiw-py) and requires the setup of [EUDI Issuer Back End](https://github.com/eu-digital-identity-wallet/eudi-srv-web-issuing-eudiw-py) as well as 
+The Age Verification (AV) Issuer Front End is an implementation of a (Q)EAA Provider service, following the [Age Verification Specification](https://ageverification.dev/Technical%20Specification/architecture-and-technical-specifications/). It is based on release 0.11.0 of the [EUDI Issuer Front End](https://github.com/eu-digital-identity-wallet/eudi-srv-web-issuing-frontend-eudiw-py) and requires the setup of [EUDI Issuer Back End](https://github.com/eu-digital-identity-wallet/eudi-srv-web-issuing-eudiw-py) as well as 
 [EUDI Issuer Authorization Server](https://github.com/eu-digital-identity-wallet/eudi-srv-issuer-oidc-py).
 
 

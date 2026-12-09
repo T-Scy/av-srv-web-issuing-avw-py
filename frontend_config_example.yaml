@@ -1,11 +1,40 @@
-service_url: "https://issuer.ageverification.dev"
-log_dir: "/tmp/issuer_frontend/logs/logs.log"
+# frontend_config.yaml - Age Verification (AV) Issuer Front-end configuration.
+# Read from ISSUER_CONFIG_PATH (default /etc/issuer_config/frontend_config.yaml).
+# Keys shown commented out are optional; their default is the value shown.
+# Contains SECRETS (backend_api_key, payload_key): do not commit the real file.
 
+# Public base URL of this frontend, no trailing slash: the credential issuer
+# identifier advertised in the metadata. Required.
+service_url: "https://issuer.ageverification.dev"
+# Log file (its directory is created at start-up). Required.
+log_dir: "/tmp/issuer_frontend/logs/logs.log"
+# Log level (default "INFO"): DEBUG, INFO, WARNING, ERROR or CRITICAL.
+# log_level: "INFO"
+
+# Id of this frontend in the backend's frontend.frontends_config. Required:
+# the backend serves this frontend's metadata under it, and it is the aud of
+# signed display payloads.
+# The credentials this frontend offers (AV only:
+# eu.europa.ec.eudi.age_verification_mdoc and
+# eu.europa.ec.eudi.age_verification_mdoc_passport) are set in the backend,
+# under frontend.frontends_config.<frontend_id>.credentials_supported.
 frontend_id: "5d725b3c-6d42-448e-8bfd-1eff1fcf152d"
 
+# Public base URL of the backend. Required; must be https (http only for
+# localhost, 127.0.0.1 or ::1), as the API key is sent to it. Pages only post
+# and navigate to this origin.
 backend_url: "https://backend.issuer.ageverification.dev"
-oauth_url: "https://issuer.ageverification.dev/oidc"
+# Other public origins of the backend, if any (form posts are only accepted to these).
+# List of origins; default none.
+# backend_origins: ["https://backend2.issuer.ageverification.dev"]
 
-credentials_supported:
-    - "eu.europa.ec.eudi.age_verification_mdoc"
-    - "eu.europa.ec.eudi.age_verification_mdoc_passport"
+backend_api_key: "change-me" # Must match backend_api_key in the backend config. Required. SECRET.
+
+# Shared secret the backend signs display payloads with (payload_jwt, HS256); must
+# match the backend's key for this frontend. Without it the /display_* pages accept
+# unauthenticated payloads (a warning is logged at start-up).
+# Default unset. SECRET; at least 32 characters (the backend refuses shorter).
+# payload_key: "change-me"
+
+# Maximum request body size in bytes (default 1 MiB).
+# max_content_length: 1048576

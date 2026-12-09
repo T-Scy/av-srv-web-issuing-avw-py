@@ -73,12 +73,17 @@ To run the AV Issuer Front End, please follow these simple steps (some of which 
 
 6. Setup config
    
-   -  Copy ```.frontend_config_example.yaml``` to ```etc/issuer_config/frontend_config_example.yaml``` and modify variables.
+   -  Copy [frontend_config_example.yaml](frontend_config_example.yaml) to ```/etc/issuer_config/frontend_config.yaml``` and modify variables.
 
    ```shell
-   cp .frontend_config_example.yaml etc/issuer_config/frontend_config_example.yaml
+   cp frontend_config_example.yaml /etc/issuer_config/frontend_config.yaml
    ```
    Configuration location can be changed using environment variable ISSUER_CONFIG_PATH
+
+   - Required keys: `service_url`, `log_dir`, `frontend_id`, `backend_url` and `backend_api_key` (must match the backend's `backend_api_key`). Optional: `payload_key` (must match the backend's key for this front end), `backend_origins`, `log_level`, `max_content_length`. The file contains secrets: do not commit it.
+   - `oauth_url` and `credentials_supported` are no longer front-end settings. The issuer metadata, including the credentials this front end offers, comes from the AV Issuer back end. Configure the AV scope there:
+     - `frontend.frontends_config.<frontend_id>.credentials_supported`: `eu.europa.ec.eudi.age_verification_mdoc` and `eu.europa.ec.eudi.age_verification_mdoc_passport`
+     - `countries`: `AV` (Trusted Issuer) and `AV2` (Non-Trusted Issuer), with `test_features.form_countries: true`
 
 7. Service Configuration
 
@@ -200,7 +205,7 @@ To complete the full AV ecosystem, you will need to deploy the associated Author
 
     * **Create the configuration file:** We recommend copying the example file to create your local configuration.
 
-    * **Update variables:** Edit the newly created `frontend_config_example.yaml` file with your specific settings and credentials.
+    * **Update variables:** Edit the newly created `frontend_config.yaml` file (mounted at `/etc/issuer_config/frontend_config.yaml`) with your specific settings and credentials, as described in step 6 above.
         * *Reference example:* [frontend_config_example.yaml](frontend_config_example.yaml)
 
 
